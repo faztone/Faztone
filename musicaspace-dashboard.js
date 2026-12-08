@@ -605,6 +605,7 @@
     if (modal) modal.addEventListener('click', event => { if (event.target === modal) close(); });
     const google = $('#googleLogin'); const logout = $('#logoutButton');
     const authForm = $('#authForm');
+    const nameField = $('#authNameField'); const nameInput = $('#authName');
     const emailInput = $('#authEmail'); const passInput = $('#authPassword');
     const submitBtn = $('#emailSubmit');
     const toggleBtn = $('#toggleAuthMode');
@@ -615,6 +616,7 @@
     const syncMode = () => {
       if (titleEl) titleEl.textContent = isRegister ? 'Register' : 'Login';
       if (subtitleEl) subtitleEl.textContent = isRegister ? 'Buat akun MusicaSpace baru di server Supabase.' : 'Masuk ke MusicaSpace dengan akun Supabase atau Google.';
+      if (nameField) nameField.style.display = isRegister ? 'grid' : 'none';
       if (submitBtn) submitBtn.textContent = isRegister ? 'Register' : 'Login';
       if (forgotBtn) forgotBtn.style.display = isRegister ? 'none' : '';
       if (toggleBtn) toggleBtn.textContent = isRegister ? 'Login' : 'Create One';
@@ -633,9 +635,10 @@
       const password = passInput ? passInput.value : '';
       if (!email || !password) { if (message) message.textContent = 'Isi email dan password terlebih dahulu.'; return; }
       if (isRegister) {
+        const fullName = nameInput ? nameInput.value.trim() : '';
         if (password.length < 6) { if (message) message.textContent = 'Password minimal 6 karakter.'; return; }
         if (message) message.textContent = 'Mendaftarkan akun ke Supabase…';
-        const result = await authClient.auth.signUp({ email, password });
+        const result = await authClient.auth.signUp({ email, password, options: fullName ? { data: { full_name: fullName } } : undefined });
         if (result.error && message) message.textContent = 'Daftar gagal: ' + result.error.message;
         else if (message) message.textContent = 'Pendaftaran berhasil! Cek email konfirmasi jika diperlukan.';
       } else {

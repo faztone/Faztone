@@ -574,6 +574,7 @@
     const bottomPlan = $('.profile small');
     const message = $('#authMessage');
     const authForm = $('#authForm');
+    const authFooter = $('#authFooter');
     const logoutBtn = $('#logoutButton');
     const googleBtn = $('#googleLogin');
     if (top) {
@@ -589,6 +590,7 @@
     if (bottom) bottom.textContent = name;
     if (bottomPlan) bottomPlan.textContent = plan;
     if (authForm) authForm.style.display = user ? 'none' : 'grid';
+    if (authFooter) authFooter.style.display = user ? 'none' : 'block';
     if (googleBtn) googleBtn.style.display = user ? 'none' : '';
     if (logoutBtn) logoutBtn.style.display = user ? '' : 'none';
     if (message) message.textContent = user ? 'Signed in as ' + name + ' (' + plan + ')' : 'Akun aktif: Guest. Login via Google atau Supabase.';
@@ -602,30 +604,54 @@
     const closeButton = $('#closeAuth'); if (closeButton) closeButton.addEventListener('click', close);
     if (modal) modal.addEventListener('click', event => { if (event.target === modal) close(); });
     const google = $('#googleLogin'); const logout = $('#logoutButton');
-    const emailLogin = $('#emailLogin'); const emailSignup = $('#emailSignup');
+    const authForm = $('#authForm');
     const emailInput = $('#authEmail'); const passInput = $('#authPassword');
+    const submitBtn = $('#emailSubmit');
+    const toggleBtn = $('#toggleAuthMode');
+    const forgotBtn = $('#forgotPassword');
+    const titleEl = $('#authTitle');
+    const subtitleEl = $('#authSubtitle');
+    let isRegister = false;
+    const syncMode = () => {
+      if (titleEl) titleEl.textContent = isRegister ? 'Register' : 'Login';
+      if (subtitleEl) subtitleEl.textContent = isRegister ? 'Buat akun MusicaSpace baru di server Supabase.' : 'Masuk ke MusicaSpace dengan akun Supabase atau Google.';
+      if (submitBtn) submitBtn.textContent = isRegister ? 'Register' : 'Login';
+      if (forgotBtn) forgotBtn.style.display = isRegister ? 'none' : '';
+      if (toggleBtn) toggleBtn.textContent = isRegister ? 'Login' : 'Create One';
+      const footer = $('#authFooter');
+      if (footer && footer.firstChild) footer.firstChild.textContent = isRegister ? 'Already have an account? ' : "Don't have an account? ";
+    };
+    if (toggleBtn) toggleBtn.addEventListener('click', () => { isRegister = !isRegister; syncMode(); if (message) message.textContent = ''; });
     if (!window.supabase || !window.supabase.createClient) { if (message) message.textContent = 'Auth service belum termuat. Coba refresh halaman.'; return; }
     authClient = window.supabase.createClient('https://pyokprmnijoowrpaopyo.supabase.co', 'sb_publishable_3oB-xmqTGDPDYYSLXpGPiw_NdH1R0xC');
     setAuthSession(null);
     authClient.auth.getSession().then(result => setAuthSession(result.data.session)).catch(() => {});
     authClient.auth.onAuthStateChange((event, session) => setAuthSession(session));
-    if (emailLogin) emailLogin.addEventListener('click', async () => {
+    if (authForm) authForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
       const email = emailInput ? emailInput.value.trim() : '';
       const password = passInput ? passInput.value : '';
       if (!email || !password) { if (message) message.textContent = 'Isi email dan password terlebih dahulu.'; return; }
-      if (message) message.textContent = 'Menghubungkan ke server Supabase…';
-      const result = await authClient.auth.signInWithPassword({ email, password });
-      if (result.error && message) message.textContent = 'Login gagal: ' + result.error.message;
-      else if (result.data && result.data.session) { close(); showToast('Berhasil masuk!'); }
+      if (isRegister) {
+        if (password.length < 6) { if (message) message.textContent = 'Password minimal 6 karakter.'; return; }
+        if (message) message.textContent = 'Mendaftarkan akun ke Supabase…';
+        const result = await authClient.auth.signUp({ email, password });
+        if (result.error && message) message.textContent = 'Daftar gagal: ' + result.error.message;
+        else if (message) message.textContent = 'Pendaftaran berhasil! Cek email konfirmasi jika diperlukan.';
+      } else {
+        if (message) message.textContent = 'Menghubungkan ke server Supabase…';
+        const result = await authClient.auth.signInWithPassword({ email, password });
+        if (result.error && message) message.textContent = 'Login gagal: ' + result.error.message;
+        else if (result.data && result.data.session) { close(); showToast('Berhasil masuk!'); }
+      }
     });
-    if (emailSignup) emailSignup.addEventListener('click', async () => {
+    if (forgotBtn) forgotBtn.addEventListener('click', async () => {
       const email = emailInput ? emailInput.value.trim() : '';
-      const password = passInput ? passInput.value : '';
-      if (!email || password.length < 6) { if (message) message.textContent = 'Isi email valid dan password minimal 6 karakter.'; return; }
-      if (message) message.textContent = 'Mendaftarkan akun ke Supabase…';
-      const result = await authClient.auth.signUp({ email, password });
-      if (result.error && message) message.textContent = 'Daftar gagal: ' + result.error.message;
-      else if (message) message.textContent = 'Pendaftaran berhasil! Cek email konfirmasi jika diperlukan.';
+      if (!email) { if (message) message.textContent = 'Masukkan email kamu dulu untuk reset password.'; return; }
+      if (message) message.textContent = 'Mengirim link reset password…';
+      const result = await authClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
+      if (result.error && message) message.textContent = 'Gagal: ' + result.error.message;
+      else if (message) message.textContent = 'Link reset password dikirim ke ' + email + '.';
     });
     if (google) google.addEventListener('click', async () => {
       if (message) message.textContent = 'Membuka Google…';

@@ -2,12 +2,12 @@
   "schema_version": "1.0.0",
   "brand": "Musica Space",
   "asset_name": "top-chart-chords-2018-present",
-  "last_updated": "2026-10-03",
+  "last_updated": "2026-12-08",
   "coverage": {
     "from_year": 2018,
     "to_year": 2026,
     "chart_scope": "Curated mainstream songs appearing on Billboard Hot 100, Billboard year-end/current charts, and widely recognized international pop charts.",
-    "song_count": 55
+    "song_count": 58
   },
   "copyright_note": "This asset contains song metadata and compact chord-progressions only. It does not contain lyrics, recordings, or copyrighted sheet-music notation.",
   "integration": {
@@ -78,7 +78,10 @@
     {"id":"aperture-harry-styles","title":"Aperture","artist":"Harry Styles","release_year":2026,"chart_year":2026,"key":"D","mode":"major","difficulty":"beginner","core_progression":["D","A","Em7","Asus4"],"roman_numerals":["I","V","ii7","Vsus4"],"section_patterns":{"main_loop":["D","A","Em7","Asus4"]},"tags":["pop","current-chart"],"status":"current-chart-2026"},
     {"id":"back-to-friends-sombr","title":"back to friends","artist":"sombr","release_year":2025,"chart_year":2026,"key":"Ebm","mode":"minor","difficulty":"intermediate","core_progression":["Bbm7","Db","Gbmaj7","Ebm"],"roman_numerals":["v7","VII","IIImaj7","i"],"section_patterns":{"verse":["Bbm7","Db","Gbmaj7","Ebm"],"chorus":["Bbm7","Db","Gbmaj7","Ebm"]},"tags":["indie-pop","current-chart"],"status":"current-chart-2026"},
     {"id":"opalite-taylor-swift","title":"Opalite","artist":"Taylor Swift","release_year":2025,"chart_year":2026,"key":"E","mode":"major","difficulty":"beginner","core_progression":["E","B","C#m","A"],"roman_numerals":["I","V","vi","IV"],"section_patterns":{"main_loop":["E","B","C#m","A"]},"tags":["pop","current-chart"],"status":"current-chart-2026"},
-    {"id":"choosin-texas-ella-langley","title":"Choosin' Texas","artist":"Ella Langley","release_year":2025,"chart_year":2026,"key":"G","mode":"major","difficulty":"beginner","core_progression":["G","C","D","Em"],"roman_numerals":["I","IV","V","vi"],"section_patterns":{"verse":["G","C","D","Em"],"chorus":["G","C","D","Em"]},"tags":["country-pop","current-chart"],"status":"current-chart-2026"}
+    {"id":"choosin-texas-ella-langley","title":"Choosin' Texas","artist":"Ella Langley","release_year":2025,"chart_year":2026,"key":"G","mode":"major","difficulty":"beginner","core_progression":["G","C","D","Em"],"roman_numerals":["I","IV","V","vi"],"section_patterns":{"verse":["G","C","D","Em"],"chorus":["G","C","D","Em"]},"tags":["country-pop","current-chart"],"status":"current-chart-2026"},
+    {"id":"apt-rose-bruno-mars","title":"APT.","artist":"ROSÉ & Bruno Mars","release_year":2024,"chart_year":2026,"key":"C#m","mode":"minor","difficulty":"beginner","core_progression":["C#m","A","E","B"],"roman_numerals":["i","VI","III","VII"],"section_patterns":{"main_loop":["C#m","A","E","B"]},"tags":["pop","current-chart"],"status":"current-chart-2026"},
+    {"id":"die-with-a-smile-lady-gaga-bruno-mars","title":"Die With A Smile","artist":"Lady Gaga & Bruno Mars","release_year":2024,"chart_year":2026,"key":"A","mode":"major","difficulty":"intermediate","core_progression":["A","E","F#m","D"],"roman_numerals":["I","V","vi","IV"],"section_patterns":{"verse":["A","E","F#m","D"],"chorus":["A","E","F#m","D"]},"tags":["ballad","current-chart"],"status":"current-chart-2026"},
+    {"id":"birds-of-a-feather-billie-eilish","title":"BIRDS OF A FEATHER","artist":"Billie Eilish","release_year":2024,"chart_year":2026,"key":"D","mode":"major","difficulty":"beginner","core_progression":["D","Bm","G","A"],"roman_numerals":["I","vi","IV","V"],"section_patterns":{"main_loop":["D","Bm","G","A"]},"tags":["pop","current-chart"],"status":"current-chart-2026"}
   ],
   "references": [
     {"label":"Billboard Hot 100 current chart","url":"https://www.billboard.com/charts/hot-100/","used_for":"Current-chart scope and 2026 entries."},

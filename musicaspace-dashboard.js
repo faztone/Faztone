@@ -500,7 +500,7 @@
       if (status) status.textContent = result.signal ? 'Analisis selesai. Kandidat Major ditemukan.' : 'Sinyal musik terlalu lemah untuk dipastikan.';
       showToast('Tonal ' + result.key + ' · ' + (tempo.bpm || '—') + ' BPM');
     } catch (error) {
-      if (status) status.textContent = 'Audio tidak bisa dianalisis. Coba WAV/MP3 lain yang berisi musik.';
+      if (status) status.textContent = 'Audio tidak bisa dianalisis (' + (error && error.message ? error.message : 'format tidak didukung') + '). Coba WAV/MP3 lain yang berisi musik.';
       showToast('Analisis audio gagal.');
     }
   }
@@ -565,12 +565,33 @@
   function setAuthSession(session) {
     state.session = session;
     const user = session && session.user;
-    const name = user && (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name) || user.email) || 'Faza';
+    const name = (user && ((user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || user.email)) || 'Guest';
+    const plan = user ? ((user.user_metadata && user.user_metadata.plan) || 'Free plan') : 'Guest account';
     const avatar = user && user.user_metadata && user.user_metadata.avatar_url;
-    const top = $('.top-actions .avatar'); const bottom = $('.profile strong'); const message = $('#authMessage');
-    if (top) { top.textContent = user ? name.slice(0,1).toUpperCase() : 'F'; if (avatar) top.style.backgroundImage = 'url(' + avatar + ')'; }
+    const top = $('.top-actions .avatar');
+    const sideAvatar = $('.profile .avatar');
+    const bottom = $('.profile strong');
+    const bottomPlan = $('.profile small');
+    const message = $('#authMessage');
+    const authForm = $('#authForm');
+    const logoutBtn = $('#logoutButton');
+    const googleBtn = $('#googleLogin');
+    if (top) {
+      top.textContent = avatar ? '' : name.slice(0, 1).toUpperCase();
+      top.style.backgroundImage = avatar ? 'url(' + avatar + ')' : '';
+      top.style.backgroundSize = 'cover';
+    }
+    if (sideAvatar) {
+      sideAvatar.textContent = avatar ? '' : name.slice(0, 1).toUpperCase();
+      sideAvatar.style.backgroundImage = avatar ? 'url(' + avatar + ')' : '';
+      sideAvatar.style.backgroundSize = 'cover';
+    }
     if (bottom) bottom.textContent = name;
-    if (message) message.textContent = user ? 'Signed in as ' + name : 'Belum login. Pilih Google untuk masuk.';
+    if (bottomPlan) bottomPlan.textContent = plan;
+    if (authForm) authForm.style.display = user ? 'none' : 'grid';
+    if (googleBtn) googleBtn.style.display = user ? 'none' : '';
+    if (logoutBtn) logoutBtn.style.display = user ? '' : 'none';
+    if (message) message.textContent = user ? 'Signed in as ' + name + ' (' + plan + ')' : 'Akun aktif: Guest. Login via Google atau Supabase.';
   }
 
   function setupAuth() {
@@ -581,16 +602,37 @@
     const closeButton = $('#closeAuth'); if (closeButton) closeButton.addEventListener('click', close);
     if (modal) modal.addEventListener('click', event => { if (event.target === modal) close(); });
     const google = $('#googleLogin'); const logout = $('#logoutButton');
+    const emailLogin = $('#emailLogin'); const emailSignup = $('#emailSignup');
+    const emailInput = $('#authEmail'); const passInput = $('#authPassword');
     if (!window.supabase || !window.supabase.createClient) { if (message) message.textContent = 'Auth service belum termuat. Coba refresh halaman.'; return; }
     authClient = window.supabase.createClient('https://pyokprmnijoowrpaopyo.supabase.co', 'sb_publishable_3oB-xmqTGDPDYYSLXpGPiw_NdH1R0xC');
+    setAuthSession(null);
     authClient.auth.getSession().then(result => setAuthSession(result.data.session)).catch(() => {});
     authClient.auth.onAuthStateChange((event, session) => setAuthSession(session));
+    if (emailLogin) emailLogin.addEventListener('click', async () => {
+      const email = emailInput ? emailInput.value.trim() : '';
+      const password = passInput ? passInput.value : '';
+      if (!email || !password) { if (message) message.textContent = 'Isi email dan password terlebih dahulu.'; return; }
+      if (message) message.textContent = 'Menghubungkan ke server Supabase…';
+      const result = await authClient.auth.signInWithPassword({ email, password });
+      if (result.error && message) message.textContent = 'Login gagal: ' + result.error.message;
+      else if (result.data && result.data.session) { close(); showToast('Berhasil masuk!'); }
+    });
+    if (emailSignup) emailSignup.addEventListener('click', async () => {
+      const email = emailInput ? emailInput.value.trim() : '';
+      const password = passInput ? passInput.value : '';
+      if (!email || password.length < 6) { if (message) message.textContent = 'Isi email valid dan password minimal 6 karakter.'; return; }
+      if (message) message.textContent = 'Mendaftarkan akun ke Supabase…';
+      const result = await authClient.auth.signUp({ email, password });
+      if (result.error && message) message.textContent = 'Daftar gagal: ' + result.error.message;
+      else if (message) message.textContent = 'Pendaftaran berhasil! Cek email konfirmasi jika diperlukan.';
+    });
     if (google) google.addEventListener('click', async () => {
       if (message) message.textContent = 'Membuka Google…';
       const result = await authClient.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: window.location.origin + window.location.pathname } });
       if (result.error && message) message.textContent = 'Login gagal: ' + result.error.message;
     });
-    if (logout) logout.addEventListener('click', async () => { if (authClient) await authClient.auth.signOut(); close(); showToast('Kamu sudah logout.'); });
+    if (logout) logout.addEventListener('click', async () => { if (authClient) await authClient.auth.signOut(); setAuthSession(null); close(); showToast('Kamu sudah logout (Guest).'); });
   }
 
   async function persistFavorite(song) {
@@ -1576,7 +1618,28 @@
       const song = event.target.closest('[data-song]');
       if (song) { playSongById(song.dataset.song); return; }
       const action = event.target.closest('[data-action]');
-      if (action) { const type = action.dataset.action; if (type === 'menu') { const app = document.querySelector('.app'); if (app) app.classList.toggle('menu-open'); return; } if (type === 'catalogPiano') { showView('pianoVisualizer'); return; } if (type === 'pro') showToast('Pro preview segera hadir.'); if (type === 'notify') showToast('Tidak ada notifikasi baru.'); if (type === 'profile') showToast('Profile Faza · Free plan'); if (type === 'theme') document.body.classList.toggle('bright'); if (type === 'newPlaylist') showToast('Playlist baru siap dibuat.'); if (type === 'randomChord') showToast('Coba Cmaj7 di piano visualizer.'); if (type === 'like') persistFavorite(state.currentSong); if (type === 'copyTonal') { const text = ($('#tonalSummary') && $('#tonalSummary').textContent) || 'No tonal result'; if (navigator.clipboard) navigator.clipboard.writeText(text); showToast('Hasil analisis disalin.'); } if (type === 'openTonalPiano') { showView('pianoVisualizer'); showToast('Piano dibuka untuk latihan tonal.'); } if (type === 'resetTonal') resetTonalAnalysis(); if (type === 'copyTonal') { const text = ($('#tonalSummary') && $('#tonalSummary').textContent) || 'No tonal result'; if (navigator.clipboard) navigator.clipboard.writeText(text); showToast('Hasil analisis disalin.'); } if (type === 'openTonalPiano') { showView('pianoVisualizer'); showToast('Piano dibuka untuk latihan tonal.'); } if (type === 'resetTonal') resetTonalAnalysis(); }
+      if (action) {
+        const type = action.dataset.action;
+        if (type === 'menu') { const app = document.querySelector('.app'); if (app) app.classList.toggle('menu-open'); return; }
+        if (type === 'catalogPiano') { showView('pianoVisualizer'); return; }
+        if (type === 'pro') showToast('Pro preview segera hadir.');
+        if (type === 'notify') showToast('Tidak ada notifikasi baru.');
+        if (type === 'profile') return;
+        if (type === 'theme') document.body.classList.toggle('bright');
+        if (type === 'newPlaylist') showToast('Playlist baru siap dibuat.');
+        if (type === 'randomChord') showToast('Coba Cmaj7 di piano visualizer.');
+        if (type === 'like') persistFavorite(state.currentSong);
+        if (type === 'copyTonal') {
+          const text = ($('#tonalSummary') && $('#tonalSummary').textContent) || 'No tonal result';
+          if (navigator.clipboard) navigator.clipboard.writeText(text);
+          showToast('Hasil analisis disalin.');
+        }
+        if (type === 'openTonalPiano') {
+          showView('pianoVisualizer');
+          showToast(state.detectedKey ? 'Piano dibuka di tonal ' + state.detectedKey : 'Piano dibuka untuk latihan tonal.');
+        }
+        if (type === 'resetTonal') resetTonalAnalysis();
+      }
     });
     document.addEventListener('keydown', event => {
       const editing = ['INPUT','SELECT','TEXTAREA'].indexOf(document.activeElement.tagName) >= 0;
